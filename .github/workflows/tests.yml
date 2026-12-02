@@ -7,28 +7,28 @@ on:
     tags:
       - '**'
 
+
 jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      - name: Check if the repository is private
-        run: exit 1
-        if: ${{github.event.repository.private}}
-      - name: Load SourceCraft test action
-        shell: bash
-        env:
-          ACTION_REF: main
-        run: |
-          set -euo pipefail
-          target=.github/actions/test-project-action
-          GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/usr/bin/false \
-            git -c credential.helper= -c http.extraHeader= clone --quiet \
-              --branch "$ACTION_REF" --single-branch --depth 1 \
-              https://git.sourcecraft.dev/practicum/test-project-action.git "$target"
-          echo "SourceCraft action commit: $(git -C "$target" rev-parse HEAD)"
-      - name: Tests
-        uses: ./.github/actions/test-project-action
-        with:
-          project: 'slozhno-sosredotochitsya-ad'
+    - name: Set up GitHub Actions
+      uses: actions/checkout@v3
+    - name: Use Node.js 14.x
+      uses: actions/setup-node@v3
+      with:
+        node-version: 14.x
+    - name: Check if the repository is private
+      run: exit 1
+      if: ${{github.event.repository.private}}
+    - name: Get testing lib
+      run: set -eu && git clone --branch main --single-branch --depth 1 https://github.com/Yandex-Practicum/tests-selfmade-project-6-public.git
+    - name: Run the tests
+      run: bash tests-selfmade-project-6-public/run.sh
+    - name: Upload layout-compare
+      uses: actions/upload-artifact@v3
+      with:
+        name: layout-compare
+        path: tests-selfmade-project-6-public/outputs/
+    - name: Show test results
+      run: bash tests-selfmade-project-6-public/result.sh
